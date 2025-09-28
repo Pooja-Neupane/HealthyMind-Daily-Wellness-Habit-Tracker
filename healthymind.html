@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HealthyMind — Night & Focus Theme</title>
+  <style>
+    /* =============================
+       HealthyMind — Daily Wellness Tracker
+       Theme: Night & Focus (Dark Violet + Neon Blue)
+       ============================= */
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(135deg, #1a0033, #000014);
+      color: #e0e0ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 1rem;
+      text-align: center;
+      background: rgba(10, 0, 30, 0.9);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      color: #80d0ff;
+      font-size: 1.5rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    main {
+      flex: 1;
+      width: 90%;
+      max-width: 1000px;
+      margin: 2rem auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(40, 0, 70, 0.6);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 191, 255, 0.5);
+    }
+
+    h2 {
+      color: #80d0ff;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: #e0e0ff;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 8px #00bfff;
+    }
+
+    button {
+      background: linear-gradient(135deg, #00bfff, #0077ff);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.7rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(0,191,255,0.4);
+    }
+    button:hover {
+      background: linear-gradient(135deg, #33ccff, #3399ff);
+      box-shadow: 0 6px 18px rgba(0,191,255,0.6);
+    }
+
+    .task-list, .history {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .task-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(128, 208, 255, 0.2);
+      border-radius: 0.8rem;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+    .task-item:hover {
+      background: rgba(128, 208, 255, 0.1);
+    }
+
+    .progress-ring {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 6px solid rgba(255,255,255,0.1);
+      border-top: 6px solid #00bfff;
+      animation: spin 1.5s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    footer {
+      padding: 1rem;
+      text-align: center;
+      background: rgba(10, 0, 30, 0.9);
+      color: #8080ff;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>🌌 HealthyMind — Night & Focus</header>
+  <main>
+    <section class="card">
+      <h2>Add Habit</h2>
+      <form id="habitForm">
+        <label for="habitTitle">Habit Title</label>
+        <input type="text" id="habitTitle" required>
+        <label for="habitDesc">Description</label>
+        <textarea id="habitDesc"></textarea>
+        <label for="habitFreq">Frequency</label>
+        <select id="habitFreq">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+        </select>
+        <button type="submit">Add Habit</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Today's Habits</h2>
+      <div id="habitList" class="task-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Mood & Stress</h2>
+      <form id="moodForm">
+        <label for="mood">Mood (1-5)</label>
+        <input type="number" id="mood" min="1" max="5" required>
+        <label for="stress">Stress (1-5)</label>
+        <input type="number" id="stress" min="1" max="5" required>
+        <button type="submit">Log Today</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Wellness Progress</h2>
+      <div class="progress-ring"></div>
+      <p id="wellnessScore">Score: --</p>
+      <p id="suggestion">Suggestion: --</p>
+    </section>
+
+    <section class="card">
+      <h2>History (7 Days)</h2>
+      <div id="history" class="history"></div>
+    </section>
+  </main>
+  <footer>© 2025 HealthyMind — Focus on your growth 🌙</footer>
+
+  <script>
+    // =============================
+    // HealthyMind App JS (Night Theme)
+    // =============================
+    const habitForm = document.getElementById('habitForm');
+    const habitList = document.getElementById('habitList');
+    const moodForm = document.getElementById('moodForm');
+    const wellnessScoreEl = document.getElementById('wellnessScore');
+    const suggestionEl = document.getElementById('suggestion');
+
+    let habits = JSON.parse(localStorage.getItem('habits')) || [];
+    let logs = JSON.parse(localStorage.getItem('logs')) || [];
+
+    function saveData(){
+      localStorage.setItem('habits', JSON.stringify(habits));
+      localStorage.setItem('logs', JSON.stringify(logs));
+    }
+
+    function renderHabits(){
+      habitList.innerHTML = '';
+      if(habits.length === 0){
+        habitList.innerHTML = '<p>No habits yet. Add one above ✨</p>';
+        return;
+      }
+      habits.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'task-item';
+        div.innerHTML = `<span>${h.title}</span> <button onclick="deleteHabit(${i})">❌</button>`;
+        habitList.appendChild(div);
+      });
+    }
+
+    function deleteHabit(i){
+      habits.splice(i,1);
+      saveData();
+      renderHabits();
+    }
+
+    function renderWellness(){
+      if(logs.length === 0){
+        wellnessScoreEl.textContent = 'Score: --';
+        suggestionEl.textContent = 'Suggestion: Log mood & stress';
+        return;
+      }
+      const today = logs[logs.length-1];
+      const mood = today.mood;
+      const stress = today.stress;
+      const score = mood - stress + habits.length;
+      wellnessScoreEl.textContent = `Score: ${score}`;
+      if(score < 3){
+        suggestionEl.textContent = 'Suggestion: Take a short walk 🌿';
+      } else if(score < 6){
+        suggestionEl.textContent = 'Suggestion: Meditate for 5 min 🧘';
+      } else {
+        suggestionEl.textContent = 'Suggestion: Keep up the great work 💫';
+      }
+    }
+
+    habitForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('habitTitle').value;
+      const desc = document.getElementById('habitDesc').value;
+      const freq = document.getElementById('habitFreq').value;
+      habits.push({title, desc, freq});
+      saveData();
+      renderHabits();
+      habitForm.reset();
+    });
+
+    moodForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const mood = parseInt(document.getElementById('mood').value);
+      const stress = parseInt(document.getElementById('stress').value);
+      logs.push({mood, stress, date: new Date().toLocaleDateString()});
+      if(logs.length>7) logs.shift();
+      saveData();
+      renderWellness();
+      moodForm.reset();
+    });
+
+    renderHabits();
+    renderWellness();
+  </script>
+</body>
+</html>
